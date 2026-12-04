@@ -113,7 +113,7 @@ h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bot
 const ROOMS=[
  ["Nappali",[1.25,5.3],[2.4,9.4]],["Konyha",[3.2,7.6],[0.4,5.9]],["Nagy hálószoba",[4.9,3.25],[6.4,0.5]],
  ["Kis hálószoba",[2.2,3.3],[0.9,0.4]],["Fürdőszoba",[3.42,2.45],[3.35,0.4]],["Előszoba",[0.45,4.2],[3.4,4.6]]];
-const SHOTS={sale:[['lv/nappali','Nappali'],['lv/konyha','Konyha'],['lv/furdo4','Fürdőszoba – zuhany, fali WC, bojler'],['lv/haloszoba','Hálószoba'],['lv/kozlekedo','Közlekedő']]};
+const SHOTS={sale:[['lv/nappali','Nappali'],['lv/konyha','Konyha'],['lv/furdo5','Fürdőszoba – dupla mosdó, mellette a mosógép helye'],['lv/haloszoba','Hálószoba'],['lv/kozlekedo','Közlekedő']]};
 const g=document.getElementById('gallery');
 const tall=f=>/felulnezet/.test(f);
 function gallery(v){g.innerHTML=SHOTS[v].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"${tall(f)?' class="tall"':''}><figcaption>${c}</figcaption></figure>`).join('');g.scrollLeft=0}
