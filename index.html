@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sövény utca 4.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, warm, like a boutique estate agent's brochure
+   IDEA: a printed sales brochure with a walk-in model on the first page
+   PICTURE: the live 3D apartment itself, full width
+   COLOUR and TYPE: oak + cream + deep tile blue accent; Cormorant Garamond titles, Inter text
+   LAYOUT: viewer band first, room buttons under it, gallery of renders, finishes list */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#1b1916);--ink:light-dark(#2a2520,#efe8de);--mute:light-dark(#6d645a,#b3a99c);--oak:#c49a6c;--blue:#2f5e74;--card:light-dark(#fffdf9,#24211d);--line:light-dark(#e3d9cc,#3a352f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
+.lead{color:var(--mute);margin:8px 0 0;max-width:68ch}
+.viewer{position:relative;height:min(72vh,680px);min-height:380px;border-radius:14px;overflow:hidden;background:#e9e2d8;margin-top:18px;touch-action:none}
+.viewer canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.hud>*{pointer-events:auto}
+.seg{display:flex;background:rgba(255,253,249,.92);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.seg button{border:0;background:none;font:500 14px Inter,sans-serif;color:#2a2520;padding:8px 14px;border-radius:999px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.help{position:absolute;left:12px;bottom:12px;background:rgba(42,37,32,.78);color:#fff;font-size:13px;padding:8px 12px;border-radius:10px;max-width:calc(100% - 24px)}
+.pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px}
+.pad button{border:0;border-radius:12px;background:rgba(255,253,249,.9);font-size:20px;color:#2a2520;box-shadow:0 2px 8px rgba(0,0,0,.15);touch-action:none;cursor:pointer}
+.pad .up{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .dn{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#6d645a;font-size:15px}
+.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.rooms button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer}
+.rooms button:hover,.rooms button:focus-visible{border-color:var(--oak);outline:none}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gallery figure{flex:0 0 min(86%,760px);margin:0;scroll-snap-align:start}
+.gallery img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:#e9e2d8}
+.gallery img.tall{object-fit:contain}
+.gallery figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.gnav{display:flex;gap:8px;margin:0 0 12px}
+.gnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.fin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.fin div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fin b{display:block;font-weight:600}.fin span{color:var(--mute);font-size:15px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:8px}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:600px){.viewer{height:64vh}.seg button{padding:8px 11px;font-size:13px}.help{bottom:126px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.fsbtn{position:absolute;right:12px;top:12px;border:0;border-radius:999px;background:rgba(255,253,249,.92);color:#2a2520;font:500 14px Inter,sans-serif;padding:8px 14px;min-height:36px;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;z-index:3}
+.viewer.pseudo-fs{position:fixed;inset:0;height:100vh;max-height:none;border-radius:0;z-index:1000;margin:0}
+.viewer:fullscreen{height:100vh;border-radius:0}
+.gallery img{cursor:zoom-in}
+.plan{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:zoom-in}
+.plan img{width:100%;max-width:900px;display:block;margin:0 auto}
+.lb{position:fixed;inset:0;background:rgba(18,16,14,.96);z-index:2000;display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#eee;font-size:15px}
+.lb .bar span{flex:1;min-width:0}
+.lb button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+@media(max-width:600px){.fsbtn{top:auto;bottom:126px;right:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Sövény utca 4.</h1>
+  <p class="lead">Kétszobás lakás, úgy, ahogy átadásra kerül: tölgy mintás vinyl padló, festett falak, beépített konyha, felújított fürdőszoba. Sétálj végig benne, vagy nézd meg felülről, mint egy makettet.</p>
+  <div class="viewer" id="viewer">
+    <div class="loading" id="loading">A 3D modell betöltése…</div>
+    <div class="hud">
+      <div class="seg" role="group" aria-label="Nézet">
+        <button id="mWalk" aria-pressed="true">Bejárás</button>
+        <button id="mOrbit" aria-pressed="false">Makett felülről</button>
+      </div>
+    </div>
+    <button class="fsbtn" id="fsBtn" aria-label="Teljes képernyő">⛶ Teljes képernyő</button>
+    <div class="help" id="help">Húzd az egeret vagy az ujjad a körbenézéshez · W A S D vagy nyilak a sétához</div>
+    <div class="pad" id="pad">
+      <button class="up" data-k="f" aria-label="Előre">▲</button>
+      <button class="l" data-k="tl" aria-label="Fordulás balra">◀</button>
+      <button class="dn" data-k="b" aria-label="Hátra">▼</button>
+      <button class="r" data-k="tr" aria-label="Fordulás jobbra">▶</button>
+    </div>
+  </div>
+  <div class="rooms" id="rooms"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2>Látványképek</h2>
+  <div class="gnav"><button id="prev" aria-label="Előző">◀</button><button id="next" aria-label="Következő">▶</button></div>
+  <div class="gallery" id="gallery" tabindex="0"></div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2>Alaprajz</h2>
+  <div class="plan" id="plan"><img src="img/v4/alaprajz.jpg" alt="Alaprajz"></div>
+  <p class="note">Kattints az alaprajzra a nagyításhoz.</p>
+  <h2 style="margin-top:28px">Konyha – javaslat</h2>
+  <div class="plan" id="kitchen"><img src="img/v4/konyha_skicc.jpg" alt="Konyha skicc, IKEA kiosztás"></div>
+</div></section>
+
+
+
+<script type="module">
+{
+const ROOMS=[
+ ["Nappali",[1.25,5.3],[2.4,9.4]],["Konyha",[3.2,7.6],[0.4,5.9]],["Nagy hálószoba",[4.9,3.25],[6.4,0.5]],
+ ["Kis hálószoba",[2.2,3.3],[0.9,0.4]],["Fürdőszoba",[3.42,2.45],[3.35,0.4]],["Előszoba",[0.45,4.2],[3.4,4.6]]];
+const SHOTS={sale:[['lv/nappali','Nappali'],['lv/konyha','Konyha'],['lv/furdo4','Fürdőszoba – zuhany, fali WC, bojler'],['lv/haloszoba','Hálószoba'],['lv/kozlekedo','Közlekedő']]};
+const g=document.getElementById('gallery');
+const tall=f=>/felulnezet/.test(f);
+function gallery(v){g.innerHTML=SHOTS[v].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"${tall(f)?' class="tall"':''}><figcaption>${c}</figcaption></figure>`).join('');g.scrollLeft=0}
+gallery('sale');
+const step=d=>{const w=g.querySelector('figure').getBoundingClientRect().width+14;g.scrollBy({left:d*w,behavior:'smooth'})};
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+// lightbox gallery
+let cur='sale',lbList=[],lbI=0;
+const lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Képnézegető');
+lb.innerHTML='<div class="stage"><img alt=""></div><div class="bar"><button data-a="p" aria-label="Előző">←</button><span></span><button data-a="f" aria-label="Teljes képernyő">⛶</button><button data-a="n" aria-label="Következő">→</button><button data-a="x" aria-label="Bezárás">✕</button></div>';
+document.body.appendChild(lb);
+const lbImg=lb.querySelector('img'),lbCap=lb.querySelector('.bar span');
+function lbShow(i){lbI=(i+lbList.length)%lbList.length;const [src,c]=lbList[lbI];lbImg.src=src;lbImg.alt=c;lbCap.textContent=c+'  ('+(lbI+1)+' / '+lbList.length+')'}
+function lbOpen(list,i){lbList=list;lb.classList.add('open');lbShow(i);try{lb.requestFullscreen&&lb.requestFullscreen().catch(()=>{})}catch(e){}}
+function lbClose(){lb.classList.remove('open');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+lb.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='p')lbShow(lbI-1);else if(a==='n')lbShow(lbI+1);else if(a==='x')lbClose();else if(a==='f'){try{document.fullscreenElement?document.exitFullscreen():lb.requestFullscreen().catch(()=>{})}catch(e){}}else if(e.target.classList.contains('stage'))lbClose()});
+addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='ArrowLeft')lbShow(lbI-1);if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='Escape')lbClose()});
+let tx=null;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lbShow(lbI+(d<0?1:-1));tx=null});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&lb.classList.contains('open')){}});
+const listFor=v=>SHOTS[v].map(([f,c])=>['img/'+f+'.jpg',c]).concat([['img/v4/alaprajz.jpg','Alaprajz'],['img/v4/konyha_skicc.jpg','Konyha – javaslat']]);
+g.addEventListener('click',e=>{const im=e.target.closest('img');if(!im)return;const i=[...g.querySelectorAll('img')].indexOf(im);lbOpen(listFor(cur),i)});
+document.getElementById('plan').onclick=()=>{lbOpen(listFor(cur),0)};document.getElementById('kitchen').onclick=()=>{lbOpen(listFor(cur),1)};
+
+import('three').then(async THREE=>{
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+ const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+ const box=document.getElementById('viewer');
+ const r=new THREE.WebGLRenderer({antialias:true});
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.AgXToneMapping;r.toneMappingExposure=1.15;
+ r.outputColorSpace=THREE.SRGBColorSpace;box.prepend(r.domElement);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe0ea);
+ const pm=new THREE.PMREMGenerator(r);
+ // light-independent studio environment (basic materials) so chrome always reads as polished metal
+ const envS=new THREE.Scene();
+ const sg=new THREE.SphereGeometry(20,48,24);const cols=[];const pa=sg.attributes.position;
+ for(let i=0;i<pa.count;i++){const y=pa.getY(i)/20;const c=y>0?new THREE.Color().lerpColors(new THREE.Color(0xd9d6d0),new THREE.Color(0xffffff),y):new THREE.Color().lerpColors(new THREE.Color(0x9a948c),new THREE.Color(0x3a3734),-y);cols.push(c.r,c.g,c.b)}
+ sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ envS.add(new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ const pan=(w,h,x,y,z,ry,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;envS.add(m)};
+ pan(6,4,0,4,-12,0,0xffffff);pan(6,4,12,4,0,-Math.PI/2,0xfff6e8);pan(5,3,-12,3,2,Math.PI/2,0xeef4ff);pan(4,4,0,-2,12,Math.PI,0x2a2826);
+ const envTex=pm.fromScene(envS,0.02).texture;scene.environment=envTex;
+ scene.add(new THREE.HemisphereLight(0xfff4e6,0xcbb9a2,1.6));
+ const sun=new THREE.DirectionalLight(0xfff1dd,1.2);sun.position.set(6,12,14);scene.add(sun);
+ [[1.9,8.4],[2.15,6.4],[1.9,4.2],[1.29,1.6],[6.0,1.6],[3.5,1.2],[3.5,2.95]].forEach(([x,z])=>{const p=new THREE.PointLight(0xffe2bf,2.2,6,1.6);p.position.set(x,2.55,z);scene.add(p)});
+ const cam=new THREE.PerspectiveCamera(70,1,0.05,200);
+ let ceiling=[],solids=[],garden=[],current=null;const cache={};const loader=new GLTFLoader();
+ const MODELS={sale:'lakas.json'};
+ async function loadModel(v){
+  if(!cache[v]){
+   // model is shipped as glTF JSON with a base64 buffer; rebuild a GLB in memory (no data:/remote fetches needed)
+   const j=await (await fetch(MODELS[v])).json();
+   const b64=j.buffers[0].uri.split(',')[1];const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+   delete j.buffers[0].uri;j.buffers[0].byteLength=bin.length;
+   const enc=new TextEncoder().encode(JSON.stringify(j));const jl=(enc.length+3)&~3,bl=(bin.length+3)&~3;
+   const glb=new ArrayBuffer(12+8+jl+8+bl);const dv=new DataView(glb);const u8=new Uint8Array(glb);
+   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.byteLength,true);
+   dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.fill(0x20,20,20+jl);u8.set(enc,20);
+   dv.setUint32(20+jl,bl,true);dv.setUint32(24+jl,0x004E4942,true);u8.set(bin,28+jl);
+   const gltf=await new Promise((res,rej)=>loader.parse(glb,'',res,rej));
+   gltf.scene.traverse(o=>{if(!o.isMesh)return;const n=o.name+' '+(o.material&&o.material.name||'');
+    if(/Tükör/.test(n)){o.material=new THREE.MeshStandardMaterial({color:0xdfe3e4,metalness:0.2,roughness:0.12})}
+    if(o.material&&o.material.metalness>0.9){const st=/acél/i.test(o.material.name);o.material=new THREE.MeshStandardMaterial({name:o.material.name,color:st?0xb8b8b6:0xe8eaee,metalness:1,roughness:st?0.35:0.06,envMap:envTex,envMapIntensity:1.0})}
+    else if(o.material&&o.material.isMeshStandardMaterial){o.material.envMapIntensity=0.5}
+    const GC={'Pázsit':0x4f7a32,'Lomb2':0x5d7a2e,'Lomb':0x3f6a2a,'Kéreg':0x5a4634,'Kerítés fa':0x7a5a3c,'Térkő':0x9a948a};
+    for(const k in GC){if(o.material&&o.material.name&&o.material.name.startsWith(k)){o.material=new THREE.MeshStandardMaterial({color:GC[k],roughness:0.9});break}}
+    if(/Üveg/.test(n)){o.material=new THREE.MeshPhysicalMaterial({color:0xeef6f6,transparent:true,opacity:0.18,roughness:0.05,metalness:0})}});
+   cache[v]=gltf.scene}
+  if(current)scene.remove(current);current=cache[v];scene.add(current);ceiling=[];solids=[];garden=[];
+  current.traverse(o=>{if(!o.isMesh)return;const n=o.name+' '+(o.material&&o.material.name||'');
+   if(/Mennyezet/.test(n)){ceiling.push(o);o.visible=mode==='walk'}
+   if(/Pázsit|Lomb|Kéreg|Térkő|Kerítés/.test(n)){garden.push(o);o.visible=mode==='walk'}
+   if(!/Parketta|padló|Szőnyeg|Mennyezet|Halszálka|greslap|Pázsit|Lomb|Kéreg|Térkő|Kerítés/i.test(n))solids.push(o)});
+  const l=document.getElementById('loading');if(l)l.remove()}
+ let mode='walk';
+ await loadModel('sale');
+
+ const orbit=new OrbitControls(cam,r.domElement);orbit.enabled=false;orbit.target.set(3.8,0,5);orbit.maxPolarAngle=1.35;orbit.minDistance=4;orbit.maxDistance=30;
+ let yaw=0,pitch=-0.05;const pos=new THREE.Vector3();
+ function go(i){const [,[x,z],[tx,tz]]=ROOMS[i];pos.set(x,1.6,z);yaw=Math.atan2(-(tx-x),-(tz-z));pitch=-0.08;if(mode!=='walk')setMode('walk')}
+ document.getElementById('rooms').innerHTML=ROOMS.map((r,i)=>`<button data-i="${i}">${r[0]}</button>`).join('');
+ document.getElementById('rooms').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);box.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+ function setMode(m){mode=m;document.getElementById('mWalk').setAttribute('aria-pressed',m==='walk');document.getElementById('mOrbit').setAttribute('aria-pressed',m==='orbit');
+  orbit.enabled=m==='orbit';ceiling.forEach(c=>c.visible=m==='walk');garden.forEach(c=>c.visible=m==='walk');document.getElementById('pad').style.display=m==='walk'?'':'none';
+  document.getElementById('help').textContent=m==='walk'?'Húzd az egeret vagy az ujjad a körbenézéshez · W A S D vagy nyilak a sétához':'Forgatás húzással · nagyítás görgővel vagy két ujjal';
+  if(m==='orbit'){cam.position.set(7,8.5,12);orbit.target.set(3.8,0,5);orbit.update()}}
+ document.getElementById('mWalk').onclick=()=>setMode('walk');document.getElementById('mOrbit').onclick=()=>setMode('orbit');
+ go(0);
+ // look by dragging
+ let drag=null;r.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'){drag=[e.clientX,e.clientY];r.domElement.setPointerCapture(e.pointerId)}});
+ r.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*0.004;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*0.004));drag=[e.clientX,e.clientY]});
+ r.domElement.addEventListener('pointerup',()=>drag=null);r.domElement.addEventListener('pointercancel',()=>drag=null);
+ const keys={};addEventListener('keydown',e=>{if(mode!=='walk')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;if(box.matches(':hover'))e.preventDefault()}});
+ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{keys[k]=1;e.preventDefault()});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=0))});
+ const ray=new THREE.Raycaster();const dir=new THREE.Vector3();
+ function blocked(d){for(const h of [0.4,1.2]){ray.set(new THREE.Vector3(pos.x,h,pos.z),d);ray.far=0.35;if(ray.intersectObjects(solids,false).length)return true}return false}
+ let last=performance.now();
+ function resize(){const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?80:68;cam.updateProjectionMatrix()}
+ new ResizeObserver(resize).observe(box);resize();
+ const fsBtn=document.getElementById('fsBtn');
+ function fsOn(){return document.fullscreenElement===box||box.classList.contains('pseudo-fs')}
+ function fsLabel(){fsBtn.textContent=fsOn()?'✕ Kilépés':'⛶ Teljes képernyő'}
+ fsBtn.onclick=async()=>{
+  if(fsOn()){if(document.fullscreenElement)try{await document.exitFullscreen()}catch(e){};box.classList.remove('pseudo-fs');document.body.style.overflow='';fsLabel();return}
+  try{await box.requestFullscreen()}catch(e){box.classList.add('pseudo-fs');document.body.style.overflow='hidden'}
+  fsLabel()};
+ document.addEventListener('fullscreenchange',fsLabel);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('pseudo-fs')){box.classList.remove('pseudo-fs');document.body.style.overflow='';fsLabel()}});
+ r.setAnimationLoop(t=>{const dt=Math.min(0.05,(t-last)/1000);last=t;
+  if(mode==='walk'){
+   const turn=(keys.arrowleft||keys.tl?1:0)-(keys.arrowright||keys.tr?1:0);yaw+=turn*1.6*dt;
+   let f=(keys.w||keys.arrowup||keys.f?1:0)-(keys.s||keys.arrowdown||keys.b?1:0),s=(keys.d?1:0)-(keys.a?1:0);
+   if(f||s){dir.set(-Math.sin(yaw)*f+Math.cos(yaw)*s,0,-Math.cos(yaw)*f-Math.sin(yaw)*s).normalize();
+    if(!blocked(dir))pos.addScaledVector(dir,1.4*dt)}
+   cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ')}
+  else orbit.update();
+  r.render(scene,cam)});
+}).catch(e=>{const l=document.getElementById('loading');if(l)l.textContent='A 3D nézet ebben a böngészőben nem tölthető be.'});
+}
+</script>
+</body>
+</html>
