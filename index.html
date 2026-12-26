@@ -71,7 +71,7 @@ h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bot
 <body>
 <section class="band"><div class="wrap">
   <h1>Sövény utca 4.</h1>
-  <p class="lead">Kétszobás lakás, úgy, ahogy átadásra kerül: tölgy mintás vinyl padló, festett falak, beépített konyha, felújított fürdőszoba. Sétálj végig benne, vagy nézd meg felülről, mint egy makettet.</p>
+  <p class="lead">Kétszobás lakás, úgy, ahogy átadásra kerül: tölgy mintás vinyl padló, fehér falak és beltéri ajtók, kész burkolt fürdőszoba. Konyhabútor nincs: a konyha helyét a vevő rendezheti be ízlése szerint, a képek és a skicc ehhez adnak javaslatot. Sétálj végig benne, vagy nézd meg felülről, mint egy makettet.</p>
   <div class="viewer" id="viewer">
     <div class="loading" id="loading">A 3D modell betöltése…</div>
     <div class="hud">
@@ -102,7 +102,8 @@ h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bot
   <h2>Alaprajz</h2>
   <div class="plan" id="plan"><img src="img/v4/alaprajz.jpg" alt="Alaprajz"></div>
   <p class="note">Kattints az alaprajzra a nagyításhoz.</p>
-  <h2 style="margin-top:28px">Konyha – javaslat</h2>
+  <h2 style="margin-top:28px">Konyha – berendezési javaslat</h2>
+  <p class="note">A lakás konyhabútor nélkül kerül átadásra; ez egy lehetséges IKEA kiosztás.</p>
   <div class="plan" id="kitchen"><img src="img/v4/konyha_skicc.jpg" alt="Konyha skicc, IKEA kiosztás"></div>
 </div></section>
 
@@ -113,7 +114,7 @@ h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bot
 const ROOMS=[
  ["Nappali",[1.25,5.3],[2.4,9.4]],["Konyha",[3.2,7.6],[0.4,5.9]],["Nagy hálószoba",[4.9,3.25],[6.4,0.5]],
  ["Kis hálószoba",[2.2,3.3],[0.9,0.4]],["Fürdőszoba",[3.42,2.45],[3.35,0.4]],["Előszoba",[0.45,4.2],[3.4,4.6]]];
-const SHOTS={sale:[['lv/nappali','Nappali'],['lv/konyha','Konyha'],['lv/furdo6','Fürdőszoba – dupla mosdó, mellette a mosógép helye'],['lv/haloszoba','Hálószoba'],['lv/kozlekedo','Közlekedő']]};
+const SHOTS={sale:[['lv/nappali','Nappali'],['lv/konyha','Konyha – berendezési javaslat (konyhabútor nincs)'],['lv/furdo6','Fürdőszoba – Wasserburg Perle arany zuhany, dupla mosdó, mellette a mosógép helye'],['lv/haloszoba','Hálószoba'],['lv/kozlekedo','Közlekedő']]};
 const g=document.getElementById('gallery');
 const tall=f=>/felulnezet/.test(f);
 function gallery(v){g.innerHTML=SHOTS[v].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"${tall(f)?' class="tall"':''}><figcaption>${c}</figcaption></figure>`).join('');g.scrollLeft=0}
@@ -134,7 +135,7 @@ lb.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if
 addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='ArrowLeft')lbShow(lbI-1);if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='Escape')lbClose()});
 let tx=null;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lbShow(lbI+(d<0?1:-1));tx=null});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&lb.classList.contains('open')){}});
-const listFor=v=>SHOTS[v].map(([f,c])=>['img/'+f+'.jpg',c]).concat([['img/v4/alaprajz.jpg','Alaprajz'],['img/v4/konyha_skicc.jpg','Konyha – javaslat']]);
+const listFor=v=>SHOTS[v].map(([f,c])=>['img/'+f+'.jpg',c]).concat([['img/v4/alaprajz.jpg','Alaprajz'],['img/v4/konyha_skicc.jpg','Konyha – berendezési javaslat']]);
 g.addEventListener('click',e=>{const im=e.target.closest('img');if(!im)return;const i=[...g.querySelectorAll('img')].indexOf(im);lbOpen(listFor(cur),i)});
 document.getElementById('plan').onclick=()=>{lbOpen(listFor(cur),0)};document.getElementById('kitchen').onclick=()=>{lbOpen(listFor(cur),1)};
 
