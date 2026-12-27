@@ -100,8 +100,8 @@ h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bot
 
 <section class="band" style="padding-top:8px"><div class="wrap">
   <h2>Alaprajz</h2>
-  <div class="plan" id="plan"><img src="img/v4/alaprajz.jpg" alt="Alaprajz"></div>
-  <p class="note">Kattints az alaprajzra a nagyításhoz.</p>
+  <div class="plan" id="plan"><img src="img/v4/alaprajz_butorozva.jpg" alt="Alaprajz javasolt bútorozással, belméretekkel"></div>
+  <p class="note">Kattints az alaprajzra a nagyításhoz. Belméretek cm-ben, kb. ±2 cm. A bútorok és a konyha berendezési javaslatok, nem részei az átadásnak.</p>
   <h2 style="margin-top:28px">Konyha – berendezési javaslat</h2>
   <p class="note">A lakás konyhabútor nélkül, kiépített konyhai kiállásokkal kerül átadásra; ez egy lehetséges IKEA kiosztás.</p>
   <div class="plan" id="kitchen"><img src="img/v4/konyha_skicc.jpg" alt="Konyha skicc, IKEA kiosztás"></div>
@@ -135,9 +135,9 @@ lb.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if
 addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='ArrowLeft')lbShow(lbI-1);if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='Escape')lbClose()});
 let tx=null;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lbShow(lbI+(d<0?1:-1));tx=null});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&lb.classList.contains('open')){}});
-const listFor=v=>SHOTS[v].map(([f,c])=>['img/'+f+'.jpg',c]).concat([['img/v4/alaprajz.jpg','Alaprajz'],['img/v4/konyha_skicc.jpg','Konyha – berendezési javaslat']]);
+const listFor=v=>SHOTS[v].map(([f,c])=>['img/'+f+'.jpg',c]).concat([['img/v4/alaprajz_butorozva.jpg','Alaprajz'],['img/v4/konyha_skicc.jpg','Konyha – berendezési javaslat']]);
 g.addEventListener('click',e=>{const im=e.target.closest('img');if(!im)return;const i=[...g.querySelectorAll('img')].indexOf(im);lbOpen(listFor(cur),i)});
-document.getElementById('plan').onclick=()=>{lbOpen(listFor(cur),0)};document.getElementById('kitchen').onclick=()=>{lbOpen(listFor(cur),1)};
+document.getElementById('plan').onclick=()=>{lbOpen(listFor(cur),SHOTS[cur].length)};document.getElementById('kitchen').onclick=()=>{lbOpen(listFor(cur),SHOTS[cur].length+1)};
 
 import('three').then(async THREE=>{
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
